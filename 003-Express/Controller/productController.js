@@ -1,11 +1,6 @@
+import database from "../Db/database.js"
 
-//Mock Database of products
-const products = [
-    { id: 1, product_name: "A", price: 65, category: "food" },
-    { id: 2, product_name: "B", price: 100, category: "fashion" },
-    { id: 3, product_name: "C", price: 300, category: "food" },
-    { id: 4, product_name: "D", price: 50, category: "home" }
-]
+const products = database.products
 
 
 //returns all the products
