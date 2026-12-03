@@ -4,6 +4,7 @@ import productRoutes from './Routes/product.routes.js';
 import userRoutes from "./Routes/user.routes.js"
 import categoryRoutes from "./Routes/category.routes.js"
 import orderRoutes from "./Routes/orders.routes.js"
+import paymentRoutes from "./Routes/payments.routes.js"
 
 const app = express();
 //middleware
@@ -13,6 +14,7 @@ app.use("/products", productRoutes)
 app.use("/users", userRoutes)
 app.use("/categories", categoryRoutes)
 app.use("/orders", orderRoutes)
+app.use("/payment", paymentRoutes)
 
 
 

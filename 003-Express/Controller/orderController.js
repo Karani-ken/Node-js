@@ -90,3 +90,42 @@ export const getOneOrder = (req, res) => {
 
 }
 
+//Create order
+export const createOrder = (req, res) => {
+    //order details
+    //user_id,amount, status, created_at
+    const { user_id, order_items } = req.body
+    //create the order
+    order_id = orders.length + 1
+    let amount = order_items.map((item) => {
+        return item.unit_price * item.quantity
+    })
+    const newOrder = {
+        order_id,
+        user_id,
+        amount,
+        status: "Pending",
+        created_at: Date.now()
+    }
+
+    //create the order
+    orders.push(newOrder)
+
+    //add the order items
+    order_items.map((item) => {
+        orderItems.push(...item, order_id)
+    })
+
+    return res.json({ "message": "order was created successfully" })
+}
+
+
+//update order
+
+
+
+//delete order method
+
+
+
+
