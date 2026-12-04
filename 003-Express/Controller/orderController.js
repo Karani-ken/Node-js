@@ -91,32 +91,106 @@ export const getOneOrder = (req, res) => {
 }
 
 //Create order
+/**Postman request body
+ * {
+    "user_id": 4,
+    "order_items": [
+        {
+            "product_id": 1,
+            "quantity": 1
+        },
+        {
+            "product_id": 2,
+            "quantity": 1
+        }
+      ]
+    }
+ */
 export const createOrder = (req, res) => {
-    //order details
-    //user_id,amount, status, created_at
+    //get order details from the request body
     const { user_id, order_items } = req.body
-    //create the order
-    order_id = orders.length + 1
-    let amount = order_items.map((item) => {
-        return item.unit_price * item.quantity
-    })
-    const newOrder = {
-        order_id,
-        user_id,
-        amount,
-        status: "Pending",
-        created_at: Date.now()
+
+    //check if customer exists
+    const customer = users.find((u) => u.id === Number(user_id))
+    if (!customer) {
+        return res.status(404).json({ error: "customer not found!!" })
+    }
+    //validate that order Items is an array and if it's empty
+    if (!Array.isArray(order_items) && order_items.length === 0) {
+        return res.status(400).json({ error: "Order must have at least one item" })
+    }
+    //Prepare the order and calculate the total amount
+    let total_amount = 0;
+
+    const newOrderItems = [];
+    for (const item of order_items) {
+        //check if the product exists
+        const product = products.find((p) => p.id === item.product_id)
+        if (!product) {
+            return res.status(404).json({ "error": `product with id of ${item.id} does not exist` })
+        }
+
+
+        //check if the item quantity is integer or less than 0
+        if (Number.isInteger(item.quantity) && item.quantity < 0) {
+            return res.status(400).json({ "error": "Quantity must be a positive integer" })
+        }
+
+        //check if there is enough stock
+        if (product.stock < item.quantity) {
+            return res.status(400).json({ "error": `Insuffient stock for ${product_name}` })
+        }
+
+        //calculate the totals using the product price
+        total_amount += product.price * item.quantity
+
+        newOrderItems.push({
+            id: orderItems.length + newOrderItems.length + 1,
+            product_id: product.id,
+            quantity: item.quantity,
+            unit_price: product.price
+        }
+
+        )
+
     }
 
-    //create the order
+    //// Generate the new order ID: highest existing ID + 1, or 1 if there are no orders yet
+    const order_id = orders.length > 0 ? Math.max(...orders.map((o) => o.id)) + 1 : 1
+
+
+
+    const newOrder = {
+        id: order_id,
+        user_id: Number(user_id),
+        total_amount,
+        status: "Pending",
+        created_at: new Date().toISOString()
+    }
+
+    //save the newOrder
     orders.push(newOrder)
 
     //add the order items
-    order_items.map((item) => {
-        orderItems.push(...item, order_id)
+    newOrderItems.forEach((item) => {
+        orderItems.push(
+            ...item,
+            order_id
+        )
     })
 
-    return res.json({ "message": "order was created successfully" })
+    return res.json({
+        "success": true,
+        "message": "order was created successfully",
+        "order": {
+            ...newOrder,
+            customer,
+            items: newOrderItems.map((item) => ({
+                ...item,
+                product: products.find((p)=> p.id === item.product_id)
+            }))
+        }
+    })
 }
 
 
