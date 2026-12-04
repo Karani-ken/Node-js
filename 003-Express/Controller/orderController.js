@@ -187,19 +187,75 @@ export const createOrder = (req, res) => {
             customer,
             items: newOrderItems.map((item) => ({
                 ...item,
-                product: products.find((p)=> p.id === item.product_id)
+                product: products.find((p) => p.id === item.product_id)
             }))
         }
     })
 }
 
+/**
+ * 
+ * req body to pass in postman
+ * {
+    "status": "processing"
+   }
+ */
+//update order status
+export const orderStatus = (req, res) => {
+    const { orderid } = req.params
+    const { status } = req.body
 
-//update order
+    //check if the order exists
+    const order = orders.find((o) => o.id === Number(orderid))
+
+    if (!order) {
+        return res.status(404).json({ "error": `Order with id${orderid} does not exists` });
+    }
+
+    //validate status
+    const validStatus = ["pending", "processing", "completed", "cancelled"]
+
+    if (!validStatus.includes(status)) {
+        return res.status(400).json({ "error": "invalid order status!!" })
+    }
+
+    order.status = status;
+
+    return res.status(201).json({
+        "message": "Order was updated successfully",
+        order
+    })
+
+}
 
 
 
 //delete order method
+export const deleteOrder = (req, res) => {
+    const { id } = req.params
 
+    //find the orderIndex
+    const orderIndex = orders.findIndex((o) => o.id === Number(id)) //return order index
+
+    //check if order exists
+    if (orderIndex === -1) {
+        return res.status(404).json({
+            error: `Order with ID ${id} does not exist`
+        });
+    }
+
+    const deletedOrder = orders.splice(orderIndex, 1)
+
+    //delete associated order items
+    const remainingItems = orderItems.filter(
+        (item) => item.order_id !== Number(id)
+    )
+
+    //update the order items array
+    
+
+    return res.status(200).json({ "message": "Order was deleted successfully" })
+}
 
 
 
