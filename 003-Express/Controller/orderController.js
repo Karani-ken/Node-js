@@ -251,10 +251,10 @@ export const deleteOrder = (req, res) => {
         (item) => item.order_id !== Number(id)
     )
 
-    //update the order items array
-    
+    //update the order items array  
 
     return res.status(200).json({ "message": "Order was deleted successfully" })
+
 }
 
 
